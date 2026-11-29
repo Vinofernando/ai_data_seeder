@@ -142,8 +142,41 @@ const generatedPkey = ordered.reduce((acc, tableName) => {
   return acc;
 }, {});
 
-console.log(generatedPkey);
+const findFK = ordered.reduce((acc, tableName) => {
+  const table = metadata[tableName];
 
-// console.log(dataTypMetaData["users"].id);
+  acc[tableName] = [];
+
+  table.foreignKeys.forEach((item) => {
+    acc[tableName].push({
+      columnName: item.columns[0],
+      referencedTable: item.referencedTable,
+      referencedColumn: item.referencedColumns,
+    });
+  });
+
+  return acc;
+}, {});
+// console.log(dataTypMetaData);
 
 // console.log(Object.entries(dataTypMetaData));
+
+const getPkeyforFkey = ordered.reduce((acc, tableName) => {
+  const table = findFK[tableName];
+
+  acc[tableName] = {};
+
+  const rowCount = 5;
+  table.forEach((item) => {
+    const sourceIds =
+      generatedPkey[item.referencedTable][item.referencedColumn[0]];
+
+    acc[tableName][item.columnName] = Array.from(
+      { length: rowCount },
+      () => sourceIds[Math.floor(Math.random() * sourceIds.length)],
+    );
+  });
+  return acc;
+}, {});
+
+console.log(getPkeyforFkey);
