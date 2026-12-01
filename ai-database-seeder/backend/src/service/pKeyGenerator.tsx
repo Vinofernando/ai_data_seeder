@@ -123,7 +123,7 @@ const dataTypMetaData = ordered.reduce((acc, tableName) => {
   return acc;
 }, {});
 
-console.dir(dataTypMetaData, { depth: null });
+// console.dir(dataTypMetaData, { depth: null });
 
 const generatedPkey = ordered.reduce((acc, tableName) => {
   const table = dataTypMetaData[tableName];
@@ -179,4 +179,14 @@ const getPkeyforFkey = ordered.reduce((acc, tableName) => {
   return acc;
 }, {});
 
-console.log(getPkeyforFkey);
+const generatedData = ordered.reduce((acc, tableName) => {
+  acc[tableName] = {
+    ...generatedPkey[tableName],
+    ...getPkeyforFkey[tableName],
+  };
+
+  return acc;
+}, {});
+// console.log(generatedPkey);
+// console.log(getPkeyforFkey);
+console.log(generatedData);
