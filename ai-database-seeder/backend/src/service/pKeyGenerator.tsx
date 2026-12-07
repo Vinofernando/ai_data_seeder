@@ -17,7 +17,7 @@ const metadata = {
       {
         columnName: "product_id",
         dataType: "uuid",
-        constraint: { primaryKey: false, unique: true, notNull: true },
+        constraint: { primaryKey: false, unique: false, notNull: true },
       },
       {
         columnName: "quantity",
@@ -108,7 +108,7 @@ const metadata = {
 // );
 
 const ordered = ["users", "products", "orders", "order_items"];
-
+const rowCount = 3;
 const dataTypMetaData = ordered.reduce((acc, tableName) => {
   const table = metadata[tableName];
 
@@ -127,7 +127,6 @@ const dataTypMetaData = ordered.reduce((acc, tableName) => {
 
 const generatedPkey = ordered.reduce((acc, tableName) => {
   const table = dataTypMetaData[tableName];
-  const rowCount = 3;
 
   acc[tableName] = {};
 
@@ -166,7 +165,6 @@ const getPkeyforFkey = ordered.reduce((acc, tableName) => {
 
   acc[tableName] = {};
 
-  const rowCount = 5;
   table.forEach((item) => {
     const sourceIds =
       generatedPkey[item.referencedTable][item.referencedColumn[0]];
@@ -189,4 +187,120 @@ const generatedData = ordered.reduce((acc, tableName) => {
 }, {});
 // console.log(generatedPkey);
 // console.log(getPkeyforFkey);
-console.log(generatedData);
+// console.log(generatedData);
+
+const dataFromAi = {
+  success: true,
+  data: {
+    tables: [
+      {
+        tableName: "users",
+        previewData: [
+          {
+            name: "Alice",
+          },
+          {
+            name: "Bob",
+          },
+          {
+            name: "Charlie",
+          },
+        ],
+      },
+      {
+        tableName: "products",
+        previewData: [
+          {
+            name: "Laptop",
+          },
+          {
+            name: "Smartphone",
+          },
+          {
+            name: "Headphones",
+          },
+        ],
+      },
+      {
+        tableName: "orders",
+        previewData: [
+          {
+            total: 150,
+          },
+          {
+            total: 300,
+          },
+          {
+            total: 450,
+          },
+        ],
+      },
+      {
+        tableName: "order_items",
+        previewData: [
+          {
+            quantity: 2,
+          },
+          {
+            quantity: 5,
+          },
+          {
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+const finalData = dataFromAi.data.tables.map((item) => {
+  const metaData = generatedData[item.tableName];
+
+  const row = item.previewData.map((row, index) => {
+    const merged = {};
+    Object.entries(metaData).forEach(([key, value]) => {
+      merged[key] = value[index];
+    });
+    Object.assign(merged, row);
+    return merged;
+  });
+
+  return {
+    tableName: item.tableName,
+    rows: row,
+  };
+});
+
+// console.dir(finalData, { depth: null });
+
+const metaDataForInsert = finalData.map((table) => {
+  const metaData = metadata[table.tableName];
+  const tableName = table.tableName;
+  const columns = Object.keys(table.rows[0]);
+  const columnString = `(${columns.join(", ")})`;
+  const values = table.rows.map((row) => {
+    const value = Object.entries(row).map(([key, value]) => {
+      const columnData = metaData.column.find((col) => col.columnName === key);
+
+      let sqlValue;
+
+      if (columnData.dataType === "integer") {
+        sqlValue = Number(value);
+      } else {
+        sqlValue = `'${value}'`;
+      }
+
+      return sqlValue;
+    });
+
+    return value;
+  });
+
+  return {
+    tableName,
+    column: columnString,
+    values,
+  };
+});
+
+console.dir(metaDataForInsert, { depth: null });
