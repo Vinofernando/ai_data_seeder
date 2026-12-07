@@ -105,6 +105,9 @@ CREATE TABLE public."ProductVariant" (
         FOREIGN KEY ("productId", "variantCode")
         REFERENCES public."Product" (id, name)
 );
+
+ALTER TABLE users
+ADD COLUMN email VARCHAR(255);
 `;
 
 const ast = parse(schemaSql);
@@ -234,7 +237,16 @@ function topologicalSort(depedencies) {
   return result;
 }
 
-console.dir(ast, { depth: null });
+console.dir(ast2, { depth: null });
 // console.dir(table, { depth: null });
 // console.log(depedencies);
 // console.log(topologicalSort(depedencies));
+
+const invalidStatement = ast2.find(
+  (statement) => statement.type !== "create table",
+);
+if (invalidStatement) {
+  throw new Error("SQL hanya boleh berisi CREATE TABLE");
+} else {
+  console.log("Success");
+}
