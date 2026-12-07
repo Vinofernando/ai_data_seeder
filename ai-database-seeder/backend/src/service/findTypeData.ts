@@ -98,27 +98,37 @@ const findTypeData = table.reduce((acc, curr) => {
   return acc;
 }, {});
 // console.dir(table, { depth: null });
-// console.dir(findTypeData, { depth: null });
+console.dir(findTypeData, { depth: null });
 
 const ordered = ["users", "products", "orders", "order_items"];
 
-const findTypeWPKeyFKey = ordered.reduce((acc, tableName) => {
-  const table = findTypeData[tableName];
-  const pKey = table.primaryKey.map((name) => name);
-  const fKey = table.foreignKeys.map((table) => table.columns[0]);
+const findTypeWPKeyFKey = ordered.reduce(
+  (acc, tableName) => {
+    const table = findTypeData[tableName];
+    const pKey = table.primaryKey.map((name) => name);
+    const fKey = table.foreignKeys.map((table) => table.columns[0]);
 
-  acc[tableName] = [];
-  table.column.forEach((item) => {
-    if (!pKey.includes(item.columnName) && !fKey.includes(item.columnName)) {
-      acc[tableName].push({
-        columnName: item.columnName,
-        dataType: item.dataType,
-      });
-    }
-  });
+    acc.tables[tableName] = [];
+    table.column.forEach((item) => {
+      if (!pKey.includes(item.columnName) && !fKey.includes(item.columnName)) {
+        acc.tables[tableName].push({
+          columnName: item.columnName,
+          dataType: item.dataType,
+          constraint: {
+            unique: item.constraint.unique,
+            notNull: item.constraint.notNull,
+          },
+        });
+      }
+    });
 
-  return acc;
-}, {});
+    return acc;
+  },
+  {
+    rowCount: 3,
+    tables: {},
+  },
+);
 
 // console.dir(findTypeData, { depth: null });
-console.log(findTypeWPKeyFKey);
+console.dir(findTypeWPKeyFKey, { depth: null });
